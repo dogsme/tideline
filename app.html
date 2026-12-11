@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play a round - Tideline</title>
+<meta name="description" content="Take a dealt hand of five tokens, call flood or ebb on each, and settle against live CoinGecko prices.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="logo" href="index.html">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#12303c" stroke-width="2"/><path d="M20 4 L24 20 L20 36 L16 20 Z" fill="#d95d39"/><path d="M4 20 L20 16 L36 20 L20 24 Z" fill="#0e7c7b"/></svg>
+    <span><b>TIDELINE</b><small>Play the market</small></span>
+  </a>
+  <nav>
+    <a href="index.html">Chart room</a>
+    <a href="app.html" class="on">Play a round</a>
+    <a href="how.html">How it works</a>
+    <a href="docs.html">Docs</a>
+  </nav>
+</div></header>
+
+<div class="ticker"><div class="wrap"><div class="row" id="ticker-row"><span>Fetching live prices from CoinGecko...</span></div></div></div>
+
+<section style="padding-top:38px"><div class="wrap">
+  <div class="kicker mono" style="font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal-d)">The round</div>
+  <h2 style="margin-top:8px">Take the hand you are dealt</h2>
+  <p class="sub">Five tokens from the pool of fourteen. Call flood or ebb on each, spread ten conviction points, then ride live prices to the whistle. The tide event was fixed when the hand was dealt and flips over halfway through.</p>
+
+  <div class="statusline">
+    <button class="btn coral" id="deal-btn">Deal me a hand</button>
+    <label class="small">Round length
+      <select id="round-len">
+        <option value="60">60 seconds</option>
+        <option value="90" selected>90 seconds</option>
+        <option value="180">180 seconds</option>
+      </select>
+    </label>
+    <button class="btn ghost small" id="connect-btn">Connect wallet (optional)</button>
+    <span class="small" id="wallet-note"></span>
+  </div>
+  <p class="small" id="deal-note">No hand dealt yet. The deal button is the whole commitment: once you see the hand, the tide event is already decided.</p>
+  <p class="small" id="fetch-note"></p>
+
+  <div id="hand" class="hand"></div>
+
+  <div class="panel hidden" id="picks-panel">
+    <h3 style="font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 6px">Set your sails</h3>
+    <p class="small" id="budget-note"></p>
+    <p class="small">Scoring, plainly: each card earns its real price move in basis points, times your direction, times your conviction. A long card up 0.40 percent at conviction 3 is worth about 120 points before the tide event. Shorts earn when price falls.</p>
+    <button class="btn" id="start-btn">Start the round</button>
+  </div>
+
+  <div class="panel hidden" id="round-panel" style="margin-top:18px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px">
+      <div><div class="small">Time left</div><div class="bigscore" id="clock">90s</div></div>
+      <div style="text-align:right"><div class="small">Live score, points</div><div class="bigscore" id="live-total">0</div></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="bar"></i></div>
+    <p class="small">Prices refresh from CoinGecko every 20 seconds during the round. Between refreshes the score holds still, because we would rather show you a stale honest number than a smooth invented one.</p>
+  </div>
+
+  <div class="event hidden" id="event-panel">
+    <div class="no mono" style="font-size:11px;letter-spacing:.25em;color:var(--coral)">THE TIDE TURNS</div>
+    <h3 id="event-name"></h3>
+    <p style="margin:0" id="event-text"></p>
+  </div>
+
+  <div class="panel hidden" id="result-panel" style="margin-top:18px">
+    <div class="small">Final score</div>
+    <div class="bigscore" id="final-score"></div>
+    <p id="final-grade"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn coral" id="again-btn">Deal another hand</button>
+      <button class="btn ghost" id="copy-btn">Copy result</button>
+    </div>
+    <p class="small" style="margin-top:14px">Share text</p>
+    <input type="text" id="share-text" readonly style="width:100%">
+  </div>
+
+  <h2 style="margin-top:52px;font-size:32px">Your logbook</h2>
+  <p class="sub">Finished rounds on this browser only. Nothing is uploaded, nobody else sees this.</p>
+  <div id="history"></div>
+
+  <h2 style="margin-top:52px;font-size:32px">Network status</h2>
+  <div class="panel"><div id="mb-status" class="small">Checking...</div></div>
+</div></section>
+
+<footer class="site"><div class="wrap cols">
+  <div><b style="font-family:var(--serif);letter-spacing:.14em">TIDELINE</b>
+    <p class="small">Built for Solana Blitz v11, Play the Market.<br>Prices by CoinGecko. Randomness by design, MagicBlock VRF.</p></div>
+  <div class="small">
+    <a href="index.html">Chart room</a> - <a href="how.html">How it works</a> - <a href="docs.html">Docs</a><br>
+    <a href="https://build.magicblock.app/">MagicBlock Build</a> - <a href="https://docs.magicblock.gg/">MagicBlock docs</a>
+  </div>
+  <div class="small">Points only. No wagering.<br>Not financial advice, obviously.</div>
+</div></footer>
+<script src="assets/magicblock.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

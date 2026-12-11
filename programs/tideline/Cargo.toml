@@ -1,0 +1,20 @@
+[package]
+name = "tideline"
+version = "0.1.0"
+description = "Tideline - a market draft game for Solana Blitz v11. MagicBlock VRF deals the hand and tide event."
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "tideline"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "0.31.1"
+ephemeral-vrf-sdk = { version = "0.18.2", features = ["anchor"] }

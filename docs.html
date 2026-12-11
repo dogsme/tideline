@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs - Tideline</title>
+<meta name="description" content="Tideline architecture, MagicBlock VRF and Ephemeral Rollup integration status, endpoints, and deploy steps.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="logo" href="index.html">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#12303c" stroke-width="2"/><path d="M20 4 L24 20 L20 36 L16 20 Z" fill="#d95d39"/><path d="M4 20 L20 16 L36 20 L20 24 Z" fill="#0e7c7b"/></svg>
+    <span><b>TIDELINE</b><small>Play the market</small></span>
+  </a>
+  <nav>
+    <a href="index.html">Chart room</a>
+    <a href="app.html">Play a round</a>
+    <a href="how.html">How it works</a>
+    <a href="docs.html" class="on">Docs</a>
+  </nav>
+</div></header>
+
+<section style="padding-top:44px"><div class="wrap">
+  <h2>Docs for builders and judges</h2>
+  <p class="sub">What is built, what is live, and what is still on the dock. This page is written to be checked, not admired.</p>
+
+  <h2 style="font-size:32px;margin-top:40px">Integration status, plainly</h2>
+  <div style="overflow-x:auto"><table class="chart">
+    <thead><tr><th>Piece</th><th style="text-align:left">Status</th></tr></thead>
+    <tbody>
+      <tr><td>Playable round on live prices</td><td style="text-align:left"><span class="badge live">Live</span> CoinGecko public API, entry snapshot and 20 second refreshes during a round.</td></tr>
+      <tr><td>Local preview deal</td><td style="text-align:left"><span class="badge warn">Preview</span> Browser seed, hash committed before picks, hand and tide event derived from the seed. Labelled on screen. Not VRF.</td></tr>
+      <tr><td>MagicBlock VRF program</td><td style="text-align:left"><span class="badge warn">Written, not deployed</span> Anchor program in <code>programs/tideline</code> requests randomness through the official SDK and deals in the verified callback. No devnet deployment yet, no transaction has been sent.</td></tr>
+      <tr><td>Ephemeral Rollup session</td><td style="text-align:left"><span class="badge warn">Designed</span> Session PDA is shaped for delegation; the VRF queue switches to the delegated queue inside the rollup. Delegation instructions land with the devnet deploy.</td></tr>
+      <tr><td>Network probes</td><td style="text-align:left"><span class="badge live">Live</span> Read-only health and slot checks against Solana devnet and the MagicBlock ER devnet endpoint, run from your browser below.</td></tr>
+      <tr><td>Wallet connect</td><td style="text-align:left"><span class="badge live">Live, identity only</span> Phantom connect on the play page. No signature requested while the program is undeployed.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="panel" style="margin-top:18px"><div id="mb-status" class="small">Checking endpoints from your browser...</div></div>
+
+  <h2 style="font-size:32px;margin-top:52px">How the VRF deal works</h2>
+  <p class="sub">One request, one callback, both secrets from the same verified randomness. The player cannot influence the hand, and neither can we.</p>
+  <div class="grid3">
+    <div class="card"><div class="no">Instruction</div><h3>request_deal</h3>
+      <p>Checks the session is idle, marks it dealing, and CPIs into the MagicBlock VRF program naming our callback and the session account. Base layer uses the default oracle queue. Delegated to an Ephemeral Rollup, it uses the ephemeral queue and nothing else changes.</p></div>
+    <div class="card"><div class="no">Callback</div><h3>callback_deal</h3>
+      <p>Only accepts the VRF program identity as signer, which exists only after the oracle proof verifies onchain. A partial Fisher-Yates over the random bytes picks five distinct tokens from the pool of fourteen, and the next byte picks the tide event.</p></div>
+    <div class="card"><div class="no">Round</div><h3>submit_picks, settle_round</h3>
+      <p>Picks are validated onchain: direction plus or minus one, conviction one to four, budget ten. Settlement records the score in basis points. Price verification inside the program is the next hardening step, listed below rather than hidden.</p></div>
+  </div>
+
+  <h2 style="font-size:32px;margin-top:52px">Endpoints and constants</h2>
+  <p class="sub">Copied from the MagicBlock documentation, VRF technical details page updated 17 November 2026, and the solana-vrf repository README. The client keeps them in <code>assets/magicblock.js</code>.</p>
+  <pre><code>Solana devnet RPC        https://api.devnet.solana.com
+MagicBlock ER (devnet)   https://devnet.magicblock.app
+ER router (devnet)       https://devnet-router.magicblock.app
+VRF queue, base layer    Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh
+VRF queue, ephemeral     5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc
+ER validator, Asia       MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57
+ER validator, EU         MEUGGrYPxKk17hCr7wpT6s8dtNokZj5U2L57vjYMS8e
+ER validator, US         MUS3hc9TCw4cGC12vHNoYcCGzJG1txjgQLZWVoeNHNd
+ER validator, TEE        MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo</code></pre>
+
+  <h2 style="font-size:32px;margin-top:52px">Deploy steps for Blitz week</h2>
+  <div class="panel">
+    <ol style="margin:0;padding-left:22px">
+      <li>Fund a devnet wallet from the Solana faucet. Devnet only, never mainnet for this game.</li>
+      <li><code>anchor keys sync</code> so the program id in <code>lib.rs</code> and <code>Anchor.toml</code> matches the program keypair.</li>
+      <li><code>anchor build</code> then <code>anchor deploy --provider.cluster devnet</code>.</li>
+      <li>Put the deployed program id into <code>assets/magicblock.js</code> as <code>programId</code> and wire the deal button to <code>request_deal</code>, reading the hand back from the session account after the callback.</li>
+      <li>Add delegation of the session account to the Ephemeral Rollup, switch the oracle queue to the ephemeral queue for in-round requests, and commit plus undelegate at settlement.</li>
+      <li>Verify one full round on devnet and link the transaction signatures here before claiming any of it in the submission.</li>
+    </ol>
+  </div>
+
+  <h2 style="font-size:32px;margin-top:52px">Known limits</h2>
+  <details><summary>The score is computed by the client</summary>
+    <p>Prices come from CoinGecko in the browser, and <code>settle_round</code> records the resulting score. A determined player could lie about their own score. That is acceptable for points-only solo play and not acceptable for head-to-head stakes, so an onchain price check, for example against a MagicBlock price feed or Pyth, is the first hardening step before any competitive mode.</p></details>
+  <details><summary>CoinGecko refresh is twenty seconds, not streaming</summary>
+    <p>The free public API is rate limited, so the round refreshes every twenty seconds and the score holds between refreshes. The page says so. A streaming feed would make the last ten seconds far tenser and is on the list.</p></details>
+  <details><summary>Solo only, for now</summary>
+    <p>Head-to-head on the same dealt hand is the natural multiplayer shape, and the session account already supports it: two players, one VRF deal, picks hidden until the whistle. It needs the deployed program first.</p></details>
+
+  <h2 style="font-size:32px;margin-top:52px">Sources</h2>
+  <p class="small">
+    <a href="https://build.magicblock.app/">MagicBlock Build</a> -
+    <a href="https://docs.magicblock.gg/">MagicBlock docs</a> -
+    <a href="https://docs.magicblock.gg/pages/verifiable-randomness-functions-vrfs/introduction/technical-details">VRF technical details</a> -
+    <a href="https://github.com/magicblock-labs/solana-vrf">solana-vrf repository</a> -
+    <a href="https://www.coingecko.com/en/api">CoinGecko API</a>
+  </p>
+</div></section>
+
+<footer class="site"><div class="wrap cols">
+  <div><b style="font-family:var(--serif);letter-spacing:.14em">TIDELINE</b>
+    <p class="small">Built for Solana Blitz v11, Play the Market.<br>Prices by CoinGecko. Randomness by design, MagicBlock VRF.</p></div>
+  <div class="small">
+    <a href="index.html">Chart room</a> - <a href="app.html">Play</a> - <a href="how.html">How it works</a><br>
+    <a href="https://build.magicblock.app/">MagicBlock Build</a> - <a href="https://docs.magicblock.gg/">MagicBlock docs</a>
+  </div>
+  <div class="small">Points only. No wagering.<br>Not financial advice, obviously.</div>
+</div></footer>
+<script src="assets/magicblock.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

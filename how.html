@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works - Tideline</title>
+<meta name="description" content="Tideline rules: the deal, flood and ebb calls, conviction, tide events, and scoring against live prices.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="logo" href="index.html">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#12303c" stroke-width="2"/><path d="M20 4 L24 20 L20 36 L16 20 Z" fill="#d95d39"/><path d="M4 20 L20 16 L36 20 L20 24 Z" fill="#0e7c7b"/></svg>
+    <span><b>TIDELINE</b><small>Play the market</small></span>
+  </a>
+  <nav>
+    <a href="index.html">Chart room</a>
+    <a href="app.html">Play a round</a>
+    <a href="how.html" class="on">How it works</a>
+    <a href="docs.html">Docs</a>
+  </nav>
+</div></header>
+
+<section style="padding-top:44px"><div class="wrap">
+  <h2>How a round works</h2>
+  <p class="sub">Tideline is a draft game wearing a trading jacket. You do not choose the tokens, you cannot skip a card, and the scoring twist is decided before you make a single call. Everything else is reading the water.</p>
+
+  <div class="grid3">
+    <div class="card"><div class="no">Step one</div><h3>The deal</h3>
+      <p>Five distinct tokens from a pool of fourteen: SOL, BTC, ETH, LINK, NEAR, AVAX, SUI, ARB, JUP, RENDER, INJ, APT, OP and ONDO. In the full build the deal and the tide event come from one MagicBlock VRF callback on Solana. In this MVP the browser deals locally, commits a hash of the seed before your picks, and labels itself a preview deal.</p></div>
+    <div class="card"><div class="no">Step two</div><h3>Flood or ebb</h3>
+      <p>Flood is long: the card earns when price rises. Ebb is short: the card earns when price falls. Every card needs a call. Then spread ten conviction points across the hand, one to four per card. Conviction is your leverage, and the budget forces a real opinion somewhere.</p></div>
+    <div class="card"><div class="no">Step three</div><h3>The round</h3>
+      <p>Entry prices are snapshotted from a fresh CoinGecko fetch the moment you start. Prices refresh every twenty seconds. At the halfway mark the tide event flips over. At the whistle, the last fetched prices settle the hand.</p></div>
+  </div>
+
+  <h2 style="margin-top:56px">Scoring, with the maths shown</h2>
+  <p class="sub">Each card scores its real percentage move, in basis points, multiplied by direction and conviction. One basis point is a hundredth of a percent. The hand total is the sum across five cards, after the tide event.</p>
+  <div class="panel">
+    <p class="mono" style="margin-top:0">card points = ((exit - entry) / entry x 10000) x direction x conviction</p>
+    <p>Worked example, with invented round numbers just to show the arithmetic. Say SOL enters at 100.00 and exits at 100.40. That is a move of plus 40 basis points. You called flood at conviction 3, so the card earns 40 x 1 x 3 = 120 points. If the tide event is flood tide, longs double and it earns 240. A short card that rises 0.25 percent at conviction 2 earns minus 50 points. Yes, you can finish underwater. Most first rounds do.</p>
+    <p class="small" style="margin-bottom:0">Grades: 150 points and up is Harbourmaster, 60 and up is Pilot, zero and up keeps you afloat, below minus 60 is on the rocks. These are bragging rights only.</p>
+  </div>
+
+  <h2 style="margin-top:56px">The five tide events</h2>
+  <p class="sub">One event per round, fixed at deal time, revealed halfway. Knowing the list is strategy. Knowing which one you drew would be cheating, so you do not.</p>
+  <div style="overflow-x:auto"><table class="chart">
+    <thead><tr><th>Event</th><th style="text-align:left">What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Flood tide</td><td style="text-align:left">Every long card scores double.</td></tr>
+      <tr><td>Ebb tide</td><td style="text-align:left">Every short card scores double.</td></tr>
+      <tr><td>Crosscurrent</td><td style="text-align:left">Your best card scores double, your worst card is wiped to zero.</td></tr>
+      <tr><td>Slack water</td><td style="text-align:left">Conviction is ignored. Every card counts the same.</td></tr>
+      <tr><td>Spring tide</td><td style="text-align:left">The whole hand scores half again as much, win or lose.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 style="margin-top:56px">Fairness, honestly stated</h2>
+  <div class="grid2">
+    <div class="card"><h3>What is already fair</h3>
+      <p>Prices come from a public API anyone can check. Entry is a fresh fetch, not a number we typed. The tide event cannot be changed after your picks, because the seed hash is shown before you pick and the event derives from that seed.</p></div>
+    <div class="card"><h3>What is not finished</h3>
+      <p>A local deal still asks you to trust the browser that dealt it. The fix is the MagicBlock VRF program in the repo: the deal and event come from randomness with an onchain proof, inside a session that can delegate to an Ephemeral Rollup for the round. Deploying that to devnet is the first job of Blitz week, and the docs page tracks it plainly.</p></div>
+  </div>
+
+  <p style="margin-top:36px"><a class="btn coral" href="app.html">Play a round</a></p>
+</div></section>
+
+<footer class="site"><div class="wrap cols">
+  <div><b style="font-family:var(--serif);letter-spacing:.14em">TIDELINE</b>
+    <p class="small">Built for Solana Blitz v11, Play the Market.<br>Prices by CoinGecko. Randomness by design, MagicBlock VRF.</p></div>
+  <div class="small">
+    <a href="index.html">Chart room</a> - <a href="app.html">Play</a> - <a href="docs.html">Docs</a><br>
+    <a href="https://build.magicblock.app/">MagicBlock Build</a> - <a href="https://docs.magicblock.gg/">MagicBlock docs</a>
+  </div>
+  <div class="small">Points only. No wagering.<br>Not financial advice, obviously.</div>
+</div></footer>
+</body>
+</html>

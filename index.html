@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tideline - play the market like weather</title>
+<meta name="description" content="Tideline deals you five tokens you did not choose, then settles your long and short calls against live prices. Built for Solana Blitz v11, Play the Market.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="logo" href="index.html">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#12303c" stroke-width="2"/><path d="M20 4 L24 20 L20 36 L16 20 Z" fill="#d95d39"/><path d="M4 20 L20 16 L36 20 L20 24 Z" fill="#0e7c7b"/></svg>
+    <span><b>TIDELINE</b><small>Play the market</small></span>
+  </a>
+  <nav>
+    <a href="index.html" class="on">Chart room</a>
+    <a href="app.html">Play a round</a>
+    <a href="how.html">How it works</a>
+    <a href="docs.html">Docs</a>
+  </nav>
+</div></header>
+
+<div class="ticker"><div class="wrap"><div class="row" id="ticker-row"><span>Fetching live prices from CoinGecko...</span></div></div></div>
+
+<div class="hero"><div class="wrap">
+  <svg class="contours" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#0e7c7b" stroke-width="1.4">
+    <path d="M300 60 C430 60 540 170 540 300 C540 430 430 540 300 540 C170 540 60 430 60 300 C60 170 170 60 300 60Z"/>
+    <path d="M300 110 C400 110 490 195 490 300 C490 405 400 490 300 490 C200 490 110 405 110 300 C110 195 200 110 300 110Z"/>
+    <path d="M300 160 C375 160 440 222 440 300 C440 378 375 440 300 440 C225 440 160 378 160 300 C160 222 225 160 300 160Z"/>
+    <path d="M300 215 C348 215 390 253 390 300 C390 347 348 385 300 385 C252 385 210 347 210 300 C210 253 252 215 300 215Z"/>
+    <path d="M300 265 C322 265 340 281 340 300 C340 319 322 335 300 335 C278 335 260 319 260 300 C260 281 278 265 300 265Z" stroke="#d95d39"/>
+  </svg>
+  <div class="kicker">Solana Blitz v11 - Play the Market - 15 to 22 Dec 2026</div>
+  <h1>The market is weather. <em>Read the tide.</em></h1>
+  <p class="lede">Tideline deals you five tokens you did not pick. You call each one flood or ebb, long or short, stake your conviction, and a short round settles against real prices while a tide event you could not see coming reshapes the scoring. No cherry-picking the one coin you already love. That is the game.</p>
+  <div class="cta">
+    <a class="btn coral" href="app.html">Play a round</a>
+    <a class="btn ghost" href="how.html">Read the rules first</a>
+  </div>
+  <p class="chart-note">Free to play in the browser. No wallet needed for a round. Prices are live from CoinGecko, never typed in by hand.</p>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Three moves, one honest chart</h2>
+  <p class="sub">Most trading games let you pick your favourite token and wait. Tideline takes the pick away, because a fair deal is the whole point of putting randomness onchain.</p>
+  <div class="grid3">
+    <div class="card"><div class="no">Move one</div><h3>Take the deal</h3>
+      <p>Five tokens are dealt from a pool of fourteen. The deal is designed to come from MagicBlock VRF on Solana, so nobody, including us, can stack your hand. Until the program is deployed, the browser deals locally and says so on screen, with a seed hash committed before you pick.</p></div>
+    <div class="card"><div class="no">Move two</div><h3>Call flood or ebb</h3>
+      <p>Long or short on every card, and ten conviction points to spread across the hand. Back one card hard or hedge the lot. You cannot sit a card out, which is where it gets interesting.</p></div>
+    <div class="card"><div class="no">Move three</div><h3>Ride the round</h3>
+      <p>Sixty to one hundred eighty seconds of live prices. Halfway through, the tide event flips over: flood tide doubles longs, crosscurrent wipes your worst card, slack water ignores conviction. It was fixed at deal time. You just had not seen it yet.</p></div>
+  </div>
+</div></section>
+
+<hr class="rule">
+<section><div class="wrap">
+  <h2>The pool, right now</h2>
+  <p class="sub">These fourteen tokens are the dealing pool. The numbers below are fetched when you load this page, so what you see is what a round would settle against.</p>
+  <div style="overflow-x:auto"><table class="chart">
+    <thead><tr><th>Token</th><th>Price</th><th>Past hour</th><th>Past day</th></tr></thead>
+    <tbody id="chart-body"><tr><td colspan="4">Fetching from CoinGecko...</td></tr></tbody>
+  </table></div>
+  <p class="small" id="fetch-note"></p>
+</div></section>
+
+<hr class="rule">
+<section><div class="wrap">
+  <h2>Why MagicBlock, specifically</h2>
+  <p class="sub">Two parts of this game break if a server runs them. The deal, because a server can quietly re-deal until the house likes the hand. And the round itself, because a ninety-second round with moves every few seconds does not belong in base-layer block times.</p>
+  <div class="grid2">
+    <div class="card"><div class="no">Verifiable randomness</div><h3>The deal nobody can rig</h3>
+      <p>MagicBlock VRF generates the hand and the tide event together, with a proof the VRF program verifies onchain before our callback ever sees the bytes. Remove the VRF and the fair deal is just a promise. The program source is in the repo, written against the official SDK. It is not deployed yet, and the docs page says exactly what is left.</p></div>
+    <div class="card"><div class="no">Ephemeral Rollup</div><h3>Rounds at game speed</h3>
+      <p>The session account delegates to a MagicBlock Ephemeral Rollup for the round, so picks and score updates land in milliseconds with no per-move fee, then commit back to Solana at the whistle. The same VRF flow works inside the rollup by switching to the delegated oracle queue.</p></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h3 style="font-family:var(--serif);font-weight:400;font-size:23px;margin:0 0 8px">Live network check, from your browser</h3>
+    <div id="mb-status" class="small">Checking...</div>
+  </div>
+</div></section>
+
+<hr class="rule">
+<section><div class="wrap">
+  <h2>Where this goes during Blitz week</h2>
+  <p class="sub">Blitz v11 runs 15 to 22 December 2026. This page is the working MVP built ahead of it. The week itself is for putting the deal onchain and racing other sailors.</p>
+  <div class="timeline">
+    <div><b>Now</b><span>Playable rounds on live prices, local preview deal with committed seed hash, VRF program written.</span></div>
+    <div><b>15 Dec</b><span>Register on the official Luma or Build dashboard when it opens, deploy the program to Solana devnet.</span></div>
+    <div><b>Blitz week</b><span>VRF deal live on devnet, session delegated to the Ephemeral Rollup, head-to-head rounds on the same hand.</span></div>
+    <div><b>22 Dec</b><span>Submit through the MagicBlock Build dashboard with demo video and repo.</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Questions sailors ask</h2>
+  <details><summary>Is any real money at stake?</summary>
+    <p>No. Rounds are scored in points against real prices. Nothing is wagered, nothing is paid out, and the game never asks you to sign a transaction. If that ever changes it will be a separate, clearly labelled mode.</p></details>
+  <details><summary>Are the prices real?</summary>
+    <p>Yes. Every price on this site comes from the CoinGecko public API at the moment shown on the page. If CoinGecko does not answer, the page says so instead of filling the gap with invented numbers.</p></details>
+  <details><summary>Can the house rig my hand?</summary>
+    <p>That is the problem MagicBlock VRF exists to solve, and the program in the repo is built around it. Today the deal is a local preview: your browser generates a seed, shows its hash before you pick, and derives the hand and tide event from it. That is checkable after the fact, but it is not the same as an onchain proof, and we label it that way until the devnet deploy lands.</p></details>
+  <details><summary>Do I need a wallet?</summary>
+    <p>Not to play. Wallet connect exists on the play page for identity, and it requests no signature. It will matter once rounds settle on devnet.</p></details>
+</div></section>
+
+<footer class="site"><div class="wrap cols">
+  <div><b style="font-family:var(--serif);letter-spacing:.14em">TIDELINE</b>
+    <p class="small">Built for Solana Blitz v11, Play the Market.<br>Prices by CoinGecko. Randomness by design, MagicBlock VRF.</p></div>
+  <div class="small">
+    <a href="app.html">Play</a> - <a href="how.html">How it works</a> - <a href="docs.html">Docs</a><br>
+    <a href="https://build.magicblock.app/">MagicBlock Build</a> - <a href="https://docs.magicblock.gg/">MagicBlock docs</a>
+  </div>
+  <div class="small">Points only. No wagering.<br>Not financial advice, obviously.</div>
+</div></footer>
+<script src="assets/magicblock.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
