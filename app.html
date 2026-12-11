@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play a round - Tideline</title>
 <meta name="description" content="Take a dealt hand of five tokens, call flood or ebb on each, and settle against live CoinGecko prices.">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <header class="site"><div class="wrap nav">
@@ -38,11 +38,12 @@
       </select>
     </label>
     <button class="btn ghost small" id="connect-btn">Connect wallet (optional)</button>
-    <span class="small" id="wallet-note"></span>
+    <span class="small" id="wallet-note">No wallet needed to play the local preview. Flood, Ebb, and conviction work right away after you deal a hand.</span>
   </div>
   <p class="small" id="deal-note">No hand dealt yet. The deal button is the whole commitment: once you see the hand, the tide event is already decided.</p>
   <p class="small" id="fetch-note"></p>
 
+  <p class="picks-hint hidden" id="picks-hint" role="status"></p>
   <div id="hand" class="hand"></div>
 
   <div class="panel hidden" id="picks-panel">
@@ -97,6 +98,6 @@
   <div class="small">Points only. No wagering.<br>Not financial advice, obviously.</div>
 </div></footer>
 <script src="assets/magicblock.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=2"></script>
 </body>
 </html>

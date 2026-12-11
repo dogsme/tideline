@@ -117,20 +117,42 @@
     $("event-panel").classList.add("hidden");
   }
 
+  function updatePicksHint() {
+    var el = $("picks-hint"); if (!el) return;
+    if (!state.hand.length) { el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    if (state.phase === "picks") {
+      el.textContent = "Your call, no wallet needed: tap Flood or Ebb on each card, set conviction with - and +, then start the round. Picks lock when the round starts.";
+    } else if (state.phase === "round") {
+      el.textContent = "Picks are locked for this round, so Flood and Ebb are disabled until it ends. Deal another hand after the whistle to change your calls.";
+    } else {
+      el.textContent = "This round is finished and its picks are locked. Deal another hand to make new Flood and Ebb calls.";
+    }
+  }
   function renderHand() {
     var el = $("hand"); if (!el) return;
+    var locked = state.phase !== "picks";
     el.innerHTML = state.hand.map(function (c, i) {
       var p = state.prices[c.id] || {};
-      return "<div class=\"tcard\" data-i=\"" + i + "\">" +
+      return "<div class=\"tcard" + (locked ? " locked" : "") + "\" data-i=\"" + i + "\">" +
         "<div class=\"sym\">" + c.sym + "</div><div class=\"name\">" + c.name + "</div>" +
         "<div class=\"px\" id=\"px-" + i + "\">" + fmtPx(p.px) + "</div>" +
         "<div class=\"chg " + cls(p.h1 || 0) + "\" id=\"chg-" + i + "\">" + fmtPct(p.h1) + " past hour</div>" +
-        "<div class=\"dir\">" +
-        "<button data-dir=\"1\" class=\"" + (c.dir === 1 ? "sel-up" : "") + "\">Flood (long)</button>" +
-        "<button data-dir=\"-1\" class=\"" + (c.dir === -1 ? "sel-down" : "") + "\">Ebb (short)</button></div>" +
-        "<div class=\"conv\">Conviction <button data-conv=\"-1\">-</button><b>" + c.conv + "</b><button data-conv=\"1\">+</button></div>" +
+        "<div class=\"dir\" role=\"group\" aria-label=\"Direction for " + c.sym + "\">" +
+        "<button type=\"button\" data-dir=\"1\" aria-pressed=\"" + (c.dir === 1) + "\"" +
+        (locked ? " disabled" : "") + " class=\"" + (c.dir === 1 ? "sel-up" : "") + "\">" +
+        (c.dir === 1 ? "&#10003; " : "") + "Flood (long)</button>" +
+        "<button type=\"button\" data-dir=\"-1\" aria-pressed=\"" + (c.dir === -1) + "\"" +
+        (locked ? " disabled" : "") + " class=\"" + (c.dir === -1 ? "sel-down" : "") + "\">" +
+        (c.dir === -1 ? "&#10003; " : "") + "Ebb (short)</button></div>" +
+        "<div class=\"conv\">Conviction " +
+        "<button type=\"button\" data-conv=\"-1\" aria-label=\"Lower conviction for " + c.sym + "\"" +
+        (locked || c.conv <= 1 ? " disabled" : "") + ">-</button><b>" + c.conv + "</b>" +
+        "<button type=\"button\" data-conv=\"1\" aria-label=\"Raise conviction for " + c.sym + "\"" +
+        (locked || c.conv >= 4 ? " disabled" : "") + ">+</button></div>" +
         "<div class=\"score hidden\" id=\"score-" + i + "\"></div></div>";
     }).join("");
+    updatePicksHint();
     el.querySelectorAll(".tcard").forEach(function (card) {
       var i = Number(card.getAttribute("data-i"));
       card.querySelectorAll("[data-dir]").forEach(function (b) {
@@ -214,6 +236,7 @@
     state.phase = "round"; state.startedAt = Date.now();
     $("picks-panel").classList.add("hidden");
     $("round-panel").classList.remove("hidden");
+    renderHand(); // visibly lock Flood/Ebb and conviction for the round
     renderLiveScore();
     var eventShown = false;
     state.timer = setInterval(function () {
@@ -238,6 +261,7 @@
     clearInterval(state.timer); clearInterval(state.poller);
     state.phase = "done";
     try { await fetchPrices(); } catch (e) { /* settle on last fetched prices */ }
+    renderHand(); // keep finished picks visibly locked
     var total = renderLiveScore();
     state.lastScore = total;
     var grade = total >= 150 ? "Harbourmaster" : total >= 60 ? "Pilot" :
