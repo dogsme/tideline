@@ -44,9 +44,14 @@ Luma page before paying anything. If a fee appears, stop and decide first.
 
 ## Blitz week build order
 
-1. Fund a devnet wallet from the Solana faucet (devnet SOL only).
-2. `anchor keys sync`, `anchor build`,
-   `anchor deploy --provider.cluster devnet`.
+1. Fund a devnet wallet from the Solana faucet (devnet SOL only). Tried
+   12 December 2026: airdrop rate limited, balance stayed 0. Retry on
+   15 December or use the web faucet. Program rent for the current
+   158 KB binary is roughly 1.2 devnet SOL, so request 2.
+2. `anchor build` already passes and the program id is synced
+   (`4BJ52svN9QuDarygZSc2hH67hctU6mpy5ssXQg4BS9vA`, keypair local and
+   gitignored). Run `anchor deploy --provider.cluster devnet` with the
+   funded wallet configured in Anchor.toml.
 3. Wire `assets/magicblock.js` programId and the deal button to
    `request_deal`; read the hand from the session account after the VRF
    callback. Keep the local preview deal as a labelled fallback.

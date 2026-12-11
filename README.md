@@ -47,7 +47,14 @@ The deal is the trust boundary, so the deal is what goes onchain.
   probes against Solana devnet and the MagicBlock ER endpoint from the
   browser, and offers optional Phantom connect for identity only.
 
-Status as of 12 December 2026: **the program is written but not deployed.**
+Status as of 12 December 2026: **the program compiles but is not deployed.**
+`anchor build` passes (anchor-lang 1.2.2, ephemeral-vrf-sdk 0.18.2; the
+0.3.0 version in the upstream README is yanked on crates.io) and produces
+`target/deploy/tideline.so` plus the IDL. The reserved program id is
+`4BJ52svN9QuDarygZSc2hH67hctU6mpy5ssXQg4BS9vA`, with the program keypair
+kept local and gitignored. Deploy needs devnet SOL for rent; the faucet
+airdrop was rate limited on 12 December 2026, so deployment is the first
+job once a funded devnet wallet exists.
 No transaction has been sent and the site never simulates one. Until the
 devnet deploy lands, the browser deals a local preview hand: a seed is
 generated, its SHA-256 hash is shown before picks, and the hand plus tide
